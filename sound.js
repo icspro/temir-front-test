@@ -9,8 +9,10 @@
   sfxOn = get('sfx') !== '0';
   musicOn = get('music') !== '0';
 
-  const load = name => waiting[name] ??= fetch(base + name + '.m4a')
+  const file = (name, tries = 6) => fetch(base + name + '.m4a')
     .then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); })
+    .catch(e => { if (tries <= 1) throw e; return new Promise(ok => setTimeout(ok, 600 * (7 - tries))).then(() => file(name, tries - 1)); });
+  const load = name => waiting[name] ??= file(name)
     .then(b => new Promise((ok, bad) => ctx.decodeAudioData(b, ok, bad)))
     .then(b => data[name] = b)
     .catch(e => { delete waiting[name]; console.warn('sound', name, e); });
