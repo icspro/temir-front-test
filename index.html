@@ -15,6 +15,17 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
   <title>Temir Front</title>
   <link rel="manifest" href="manifest.json">
+  <script>
+    // phones keep the page for a while: asks which version is out and moves on to it before the game starts
+    const build = '20261223121925';
+    if (!build.startsWith('BUILD')) fetch('build.txt?' + Date.now(), { cache: 'no-store' })
+      .then(r => r.ok ? r.text() : build)
+      .then(b => {
+        b = b.trim();
+        if (b === build || !/^\w+$/.test(b) || new URLSearchParams(location.search).get('v') === b) return;
+        location.replace(location.pathname + '?v=' + b);
+      }).catch(() => {});
+  </script>
   <style>
     html, body { margin: 0; height: 100%; background: #14110C; overscroll-behavior: none; }
     .cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
@@ -67,7 +78,7 @@
       }, 5000);
     }
   </script>
-  <script src="sound.js"></script>
-  <script src="flutter_bootstrap.js" async></script>
+  <script src="sound.js?v=20261223121925"></script>
+  <script src="flutter_bootstrap.js?v=20261223121925" async></script>
 </body>
 </html>
