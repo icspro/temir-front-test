@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta name="robots" content="noindex">
+  <base href="/temir-front-test/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="2089: Temirit urushi. Telefon uchun strategiya o'yini.">
+  <meta name="theme-color" content="#14110C">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Temir Front">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>Temir Front</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #14110C; overscroll-behavior: none; }
+    .cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: #14110C; color: #F5E9CE; font: 700 18px sans-serif; text-align: center; }
+    .cover img { width: 96px; border-radius: 20px; }
+    #turn { display: none; z-index: 10; }
+    @media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
+  </style>
+</head>
+<body>
+  <div class="cover" id="load"><img src="icons/Icon-192.png" alt="">Yuklanmoqda…</div>
+  <div class="cover" id="turn"><img src="icons/Icon-192.png" alt="">Telefonni yonboshlating</div>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('load').remove());
+    // phones: the first tap takes the whole screen and keeps it sideways, where the browser allows it
+    // very dense screens: a third of the dots is enough and the game runs far smoother
+    const dots = Math.min(devicePixelRatio, 2);
+    Object.defineProperty(window, 'devicePixelRatio', { get: () => dots });
+    const app = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+    if (!app && matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) {
+      addEventListener('pointerup', async () => {
+        if (document.fullscreenElement) return;
+        try {
+          await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+          await screen.orientation.lock('landscape');
+        } catch (_) {}
+      }, true);
+    }
+  </script>
+  <script>
+    // played from tool/telefon.py: tells that computer (nobody else) how fast the game runs and how touches arrive
+    if (location.port === '8790' || location.port === '8443') {
+      // plain counting: tens of ms with the browser's code accelerator, hundreds without it
+      const count = () => { const t = performance.now(); let x = 0; for (let i = 0; i < 5e6; i++) x = (x * 31 + i) | 0; return Math.round(performance.now() - t) + (x === 1 ? 1 : 0); };
+      count();
+      const speed = count();
+      let frames = 0, slow = 0, last = 0, touches = [];
+      const down = {};
+      const step = t => { if (last) { frames++; slow = Math.max(slow, t - last); } last = t; requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+      for (const kind of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(kind, e => {
+        if (kind === 'pointerdown') return void (down[e.pointerId] = [e.timeStamp, e.clientX, e.clientY]);
+        const d = down[e.pointerId]; delete down[e.pointerId];
+        if (d) touches.push([kind.slice(7), Math.round(d[1]), Math.round(d[2]), Math.round(e.timeStamp - d[0]) + 'ms', Math.round(Math.hypot(e.clientX - d[1], e.clientY - d[2])) + 'px', 'kechikish ' + Math.round(performance.now() - e.timeStamp)].join(' '));
+      }, true);
+      setInterval(() => {
+        if (document.hidden) { last = 0; return; }
+        fetch('/hisobot', { method: 'POST', body: JSON.stringify({ manzil: location.protocol, hisob: speed, kadr: frames / 5, engSekin: Math.round(slow), ekran: innerWidth + 'x' + innerHeight, telefon: navigator.userAgent, bosish: touches }) }).catch(() => {});
+        frames = slow = 0; touches = [];
+      }, 5000);
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
