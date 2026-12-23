@@ -17,7 +17,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     // phones keep the page for a while: asks which version is out and moves on to it before the game starts
-    const build = '20261223212556';
+    const build = '20261223215336';
     if (!build.startsWith('BUILD')) fetch('build.txt?' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.text() : build)
       .then(b => {
@@ -78,7 +78,7 @@
       }, 5000);
     }
   </script>
-  <script src="sound.js?v=20261223212556"></script>
-  <script src="flutter_bootstrap.js?v=20261223212556" async></script>
+  <script src="sound.js?v=20261223215336"></script>
+  <script src="flutter_bootstrap.js?v=20261223215336" async></script>
 </body>
 </html>
