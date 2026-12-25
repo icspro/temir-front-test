@@ -29,7 +29,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     // phones keep the page for a while: asks which version is out and moves on to it before the game starts
-    const build = '20261225234801';
+    const build = '20261226003623';
     const asked = new URLSearchParams(location.search);
     if (!build.startsWith('BUILD')) fetch('build.txt?' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.text() : build)
@@ -88,6 +88,23 @@
   <div class="cover" id="turn"><img src="icons/Icon-192.png" alt="">Telefonni yonboshlating</div>
   <script>
     addEventListener('flutter-first-frame', () => document.getElementById('load').remove());
+    // Flutter puts in a viewport of its own that may be zoomed: a field or two fingers would leave the game cut off
+    const still = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+    const hold = () => document.querySelectorAll('meta[name=viewport]').forEach(m => { if (m.content !== still) m.content = still; });
+    new MutationObserver(hold).observe(document.head, { childList: true });
+    hold();
+    for (const e of ['gesturestart', 'gesturechange']) addEventListener(e, g => g.preventDefault(), { passive: false });
+    // iPhones open the keyboard only during a touch: this field takes it until the game's own one, a frame later
+    window.callKeyboard = () => {
+      if (!matchMedia('(pointer: coarse)').matches) return;
+      const f = document.createElement('input');
+      f.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;font-size:16px';
+      (document.querySelector('flt-text-editing-host') || document.body).append(f);
+      const take = () => { if (f.isConnected && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) f.focus({ preventScroll: true }); };
+      take();
+      addEventListener('touchend', take, { once: true, capture: true });
+      setTimeout(() => f.remove(), 1500);
+    };
     // phones: the first tap takes the whole screen and keeps it sideways, where the browser allows it
     // very dense screens: a third of the dots is enough and the game runs far smoother
     const dots = Math.min(devicePixelRatio, 2);
@@ -126,7 +143,7 @@
       }, 5000);
     }
   </script>
-  <script src="sound.js?v=20261225234801"></script>
-  <script src="flutter_bootstrap.js?v=20261225234801" async></script>
+  <script src="sound.js?v=20261226003623"></script>
+  <script src="flutter_bootstrap.js?v=20261226003623" async></script>
 </body>
 </html>
