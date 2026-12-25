@@ -14,7 +14,7 @@
     .catch(e => { if (tries <= 1) throw e; return new Promise(ok => setTimeout(ok, 600 * (7 - tries))).then(() => file(name, tries - 1)); });
   const load = name => waiting[name] ??= file(name)
     .then(b => new Promise((ok, bad) => ctx.decodeAudioData(b, ok, bad)))
-    .then(b => data[name] = b)
+    .then(b => { if (waiting[name]) data[name] = b; })
     .catch(e => { delete waiting[name]; console.warn('sound', name, e); });
 
   // browsers allow sound only from a touch on
@@ -68,7 +68,16 @@
 
   let names = [];
   window.tfSound = {
-    names: list => { names = list.split(' '); if (ctx) names.forEach(load); },
+    // more sounds; voices (their names have a _) replace the voices of another side
+    names: list => {
+      const more = list.split(' '), old = n => n.includes('_') && !more.includes(n);
+      if (more.some(n => n.includes('_'))) {
+        for (const n of names.filter(old)) { delete data[n]; delete waiting[n]; }
+        names = names.filter(n => !old(n));
+      }
+      names = [...new Set([...names, ...more])];
+      if (ctx) names.forEach(load);
+    },
     play: (name, vol, pan, delay) => {
       if (!ctx || !sfxOn || ctx.state !== 'running' || !data[name] || voices > 28) return;
       const s = ctx.createBufferSource(), g = ctx.createGain();
