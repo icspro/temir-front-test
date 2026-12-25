@@ -13,14 +13,15 @@
   <meta name="apple-mobile-web-app-title" content="Temir Front">
   <meta property="og:title" content="Temir Front">
   <meta property="og:description" content="2089: Temirit urushi. Telefon uchun strategiya o'yini.">
-  <meta property="og:image" content="https://icspro.github.io/temir-front-test/icons/Icon-512.png">
+  <meta property="og:image" content="https://icspro.github.io/temir-front-test/taklif.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png"/>
   <title>Temir Front</title>
   <link rel="manifest" href="manifest.json">
   <script>
     // phones keep the page for a while: asks which version is out and moves on to it before the game starts
-    const build = '20261225210919';
+    const build = '20261225212717';
     const asked = new URLSearchParams(location.search);
     if (!build.startsWith('BUILD')) fetch('build.txt?' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.text() : build)
@@ -117,7 +118,7 @@
       }, 5000);
     }
   </script>
-  <script src="sound.js?v=20261225210919"></script>
-  <script src="flutter_bootstrap.js?v=20261225210919" async></script>
+  <script src="sound.js?v=20261225212717"></script>
+  <script src="flutter_bootstrap.js?v=20261225212717" async></script>
 </body>
 </html>
