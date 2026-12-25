@@ -5,15 +5,23 @@
   <meta charset="UTF-8">
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="2089: Temirit urushi. Telefon uchun strategiya o'yini.">
+  <meta name="description" content="Besh fraksiya, bitta g'olib. Tomoningni tanla va jangga kir.">
   <meta name="theme-color" content="#14110C">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Temir Front">
-  <meta property="og:title" content="Temir Front">
-  <meta property="og:description" content="2089: Temirit urushi. Telefon uchun strategiya o'yini.">
-  <meta property="og:image" content="https://icspro.github.io/temir-front-test/taklif.jpg">
+  <meta property="og:site_name" content="Temir Front">
+  <meta property="og:title" content="2089: Temirit urushi">
+  <meta property="og:description" content="Besh fraksiya, bitta g'olib. Tomoningni tanla va jangga kir.">
+  <meta property="og:image" content="https://icspro.github.io/temir-front-test/taklif-vs.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:video" content="https://icspro.github.io/temir-front-test/taklif.mp4">
+  <meta property="og:video:secure_url" content="https://icspro.github.io/temir-front-test/taklif.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="960">
+  <meta property="og:video:height" content="540">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png"/>
@@ -21,7 +29,7 @@
   <link rel="manifest" href="manifest.json">
   <script>
     // phones keep the page for a while: asks which version is out and moves on to it before the game starts
-    const build = '20261225212717';
+    const build = '20261225213956';
     const asked = new URLSearchParams(location.search);
     if (!build.startsWith('BUILD')) fetch('build.txt?' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.text() : build)
@@ -118,7 +126,7 @@
       }, 5000);
     }
   </script>
-  <script src="sound.js?v=20261225212717"></script>
-  <script src="flutter_bootstrap.js?v=20261225212717" async></script>
+  <script src="sound.js?v=20261225213956"></script>
+  <script src="flutter_bootstrap.js?v=20261225213956" async></script>
 </body>
 </html>
