@@ -1,149 +1,21 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <base href="/temir-front-test/">
   <meta charset="UTF-8">
   <meta name="robots" content="noindex">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Besh fraksiya, bitta g'olib. Tomoningni tanla va jangga kir.">
-  <meta name="theme-color" content="#14110C">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Temir Front">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temir Front</title>
   <meta property="og:site_name" content="Temir Front">
   <meta property="og:title" content="2089: Temirit urushi">
   <meta property="og:description" content="Besh fraksiya, bitta g'olib. Tomoningni tanla va jangga kir.">
-  <meta property="og:image" content="https://icspro.github.io/temir-front-test/taklif-vs.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:video" content="https://icspro.github.io/temir-front-test/taklif.mp4">
-  <meta property="og:video:secure_url" content="https://icspro.github.io/temir-front-test/taklif.mp4">
-  <meta property="og:video:type" content="video/mp4">
-  <meta property="og:video:width" content="960">
-  <meta property="og:video:height" content="540">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-  <link rel="icon" type="image/png" href="favicon.png"/>
-  <title>Temir Front</title>
-  <link rel="manifest" href="manifest.json">
+  <meta property="og:image" content="https://temirfront.pages.dev/taklif-vs.jpg">
   <script>
-    // phones keep the page for a while: asks which version is out and moves on to it before the game starts
-    const build = '20261226092208';
+    // the game has moved; an invitation (?xona=) goes along
     const asked = new URLSearchParams(location.search);
-    if (!build.startsWith('BUILD')) fetch('build.txt?' + Date.now(), { cache: 'no-store' })
-      .then(r => r.ok ? r.text() : build)
-      .then(b => {
-        b = b.trim();
-        if (b === build || !/^\w+$/.test(b) || asked.get('v') === b) return;
-        asked.set('v', b);
-        location.replace(location.pathname + '?' + asked); // an invitation (?xona=) goes along
-      }).catch(() => {});
-
-    // files.json (made by tool/onlayn.sh) says what is in every file: one that is the same as in the last version
-    // comes from this phone, only the others are loaded again
-    if (!build.startsWith('BUILD') && window.caches && window.crypto?.subtle) {
-      const net = window.fetch.bind(window), root = new URL(document.baseURI).pathname;
-      const list = net('files.json?v=' + build).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-      const box = caches.open('temir-front').catch(() => null);
-      const keep = async (c, key, hash, r) => {
-        const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()));
-        // cut short, or an old one out of some other cache: not worth keeping
-        if ([...sum.slice(0, 8)].map(b => b.toString(16).padStart(2, '0')).join('') === hash) await c.put(key, r);
-      };
-      window.fetch = async (what, how) => {
-        if (typeof what !== 'string' && !(what instanceof URL) || how?.method && how.method !== 'GET') return net(what, how);
-        const at = new URL(what, document.baseURI);
-        if (at.origin !== location.origin || !at.pathname.startsWith(root)) return net(what, how);
-        const hash = (await list)[decodeURIComponent(at.pathname.slice(root.length))], c = hash && await box;
-        if (!c) return net(what, how);
-        const key = at.pathname + '?h=' + hash, had = await c.match(key).catch(() => null);
-        if (had) return had;
-        const r = await net(key, how);
-        if (r.status === 200) keep(c, key, hash, r.clone()).catch(() => {}); // no room: loaded again next time
-        return r;
-      };
-      // what the last version had and this one has not
-      addEventListener('load', () => setTimeout(async () => {
-        const now = await list, c = await box;
-        if (!c || !Object.keys(now).length) return;
-        for (const q of await c.keys()) {
-          const u = new URL(q.url);
-          if (u.search !== '?h=' + now[decodeURIComponent(u.pathname.slice(root.length))]) c.delete(q);
-        }
-      }, 30000));
-    }
+    asked.delete('v');
+    location.replace('https://temirfront.pages.dev/' + (String(asked) ? '?' + asked : ''));
   </script>
-  <style>
-    html, body { margin: 0; height: 100%; background: #14110C; overscroll-behavior: none; }
-    .cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-      background: #14110C; color: #F5E9CE; font: 700 18px sans-serif; text-align: center; }
-    .cover img { width: 96px; border-radius: 20px; }
-    #turn { display: none; z-index: 10; }
-    @media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
-  </style>
+  <style>body { background: #14110C; color: #F5E9CE; font: 700 18px sans-serif; text-align: center; padding-top: 30vh; } a { color: #F0B04A; }</style>
 </head>
-<body>
-  <div class="cover" id="load"><img src="icons/Icon-192.png" alt="">Yuklanmoqda…</div>
-  <div class="cover" id="turn"><img src="icons/Icon-192.png" alt="">Telefonni yonboshlating</div>
-  <script>
-    addEventListener('flutter-first-frame', () => document.getElementById('load').remove());
-    // Flutter puts in a viewport of its own that may be zoomed: a field or two fingers would leave the game cut off
-    const still = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
-    const hold = () => document.querySelectorAll('meta[name=viewport]').forEach(m => { if (m.content !== still) m.content = still; });
-    new MutationObserver(hold).observe(document.head, { childList: true });
-    hold();
-    for (const e of ['gesturestart', 'gesturechange']) addEventListener(e, g => g.preventDefault(), { passive: false });
-    // iPhones open the keyboard only during a touch: this field takes it until the game's own one, a frame later
-    window.callKeyboard = () => {
-      if (!matchMedia('(pointer: coarse)').matches) return;
-      const f = document.createElement('input');
-      f.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;font-size:16px';
-      (document.querySelector('flt-text-editing-host') || document.body).append(f);
-      const take = () => { if (f.isConnected && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) f.focus({ preventScroll: true }); };
-      take();
-      addEventListener('touchend', take, { once: true, capture: true });
-      setTimeout(() => f.remove(), 1500);
-    };
-    // phones: the first tap takes the whole screen and keeps it sideways, where the browser allows it
-    // very dense screens: a third of the dots is enough and the game runs far smoother
-    const dots = Math.min(devicePixelRatio, 2);
-    Object.defineProperty(window, 'devicePixelRatio', { get: () => dots });
-    const app = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
-    if (!app && matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) {
-      addEventListener('pointerup', async () => {
-        if (document.fullscreenElement) return;
-        try {
-          await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-          await screen.orientation.lock('landscape');
-        } catch (_) {}
-      }, true);
-    }
-  </script>
-  <script>
-    // played from tool/telefon.py: tells that computer (nobody else) how fast the game runs and how touches arrive
-    if (location.port === '8790' || location.port === '8443') {
-      // plain counting: tens of ms with the browser's code accelerator, hundreds without it
-      const count = () => { const t = performance.now(); let x = 0; for (let i = 0; i < 5e6; i++) x = (x * 31 + i) | 0; return Math.round(performance.now() - t) + (x === 1 ? 1 : 0); };
-      count();
-      const speed = count();
-      let frames = 0, slow = 0, last = 0, touches = [];
-      const down = {};
-      const step = t => { if (last) { frames++; slow = Math.max(slow, t - last); } last = t; requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-      for (const kind of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(kind, e => {
-        if (kind === 'pointerdown') return void (down[e.pointerId] = [e.timeStamp, e.clientX, e.clientY]);
-        const d = down[e.pointerId]; delete down[e.pointerId];
-        if (d) touches.push([kind.slice(7), Math.round(d[1]), Math.round(d[2]), Math.round(e.timeStamp - d[0]) + 'ms', Math.round(Math.hypot(e.clientX - d[1], e.clientY - d[2])) + 'px', 'kechikish ' + Math.round(performance.now() - e.timeStamp)].join(' '));
-      }, true);
-      setInterval(() => {
-        if (document.hidden) { last = 0; return; }
-        fetch('/hisobot', { method: 'POST', body: JSON.stringify({ manzil: location.protocol, hisob: speed, kadr: frames / 5, engSekin: Math.round(slow), ekran: innerWidth + 'x' + innerHeight, telefon: navigator.userAgent, bosish: touches }) }).catch(() => {});
-        frames = slow = 0; touches = [];
-      }, 5000);
-    }
-  </script>
-  <script src="sound.js?v=20261226092208"></script>
-  <script src="flutter_bootstrap.js?v=20261226092208" async></script>
-</body>
+<body>O'yin yangi manzilga ko'chdi: <a href="https://temirfront.pages.dev/">temirfront.pages.dev</a></body>
 </html>
